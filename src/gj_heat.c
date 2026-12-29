@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-only
+// Copyright (c) 2026 Frema01
 /*
  * Temperature compensation for RTL8822B. The tables and limits are hardware
  * facts documented by the rtw88 driver, Copyright(c) 2018-2019 Realtek

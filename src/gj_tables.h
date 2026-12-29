@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
+/* Copyright (c) 2026 Frema01 */
 /*
  * Radio tables: register values from the chip vendor for the MAC, the
  * baseband, the gain control and the two radios. Parts of a table apply only

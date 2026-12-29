@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-only
+// Copyright (c) 2026 Frema01
 /*
  * The Wi-Fi interface towards the kernel (mac80211): one station interface,
  * monitor interfaces, or both at the same time on the same channel.

@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
+/* Copyright (c) 2026 Frema01 */
 #ifndef GJ_CHAN_H
 #define GJ_CHAN_H
 

@@ -1,5 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-2.0-only
+# Copyright (c) 2026 Frema01
 # Boot throwaway VMs and test the driver against the simulated adapter.
 # Nothing is loaded into the kernel of the host.
 #

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-only
+// Copyright (c) 2026 Frema01
 /*
  * Make a USB endpoint stop, for the VM tests. Never load this on a real
  * machine.

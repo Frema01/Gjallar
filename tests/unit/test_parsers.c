@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-only
+// Copyright (c) 2026 Frema01
 /* User-space tests for the code that parses and builds data. */
 #include <stdio.h>
 #include <stdlib.h>

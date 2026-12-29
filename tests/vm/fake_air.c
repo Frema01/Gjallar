@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-only
+// Copyright (c) 2026 Frema01
 #include <errno.h>
 #include <linux/genetlink.h>
 #include <linux/netlink.h>

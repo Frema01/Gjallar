@@ -7,10 +7,36 @@ permissions:
   contents: read
 
 jobs:
-  # The module itself needs newer kernel headers than the runners have.
   portable:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - run: make test
       - run: make fuzz FUZZ_SECONDS=20
+
+  # The runners have no headers for a kernel that is new enough.
+  newest-kernel:
+    runs-on: ubuntu-latest
+    container: kalilinux/kali-rolling
+    steps:
+      - run: apt-get update && apt-get install -y build-essential linux-headers-amd64
+      - uses: actions/checkout@v7
+      - run: make module KDIR="$(ls -d /usr/lib/modules/*/build | tail -n 1)" KCFLAGS=-Werror
+
+  oldest-kernel:
+    runs-on: ubuntu-latest
+    env:
+      KERNEL: linux-6.18
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update && sudo apt-get install -y bc bison flex libelf-dev libssl-dev
+      - name: Prepare the kernel source
+        run: |
+          curl -sSfL "https://cdn.kernel.org/pub/linux/kernel/v6.x/$KERNEL.tar.xz" | tar -xJ -C "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP/$KERNEL"
+          make defconfig
+          scripts/config -m CFG80211 -m MAC80211 -e DEBUG_FS
+          make olddefconfig
+          make -j"$(nproc)" modules_prepare
+      # Without a complete kernel, the symbols that the module needs are unknown.
+      - run: make module KDIR="$RUNNER_TEMP/$KERNEL" KCFLAGS=-Werror KBUILD_MODPOST_WARN=1

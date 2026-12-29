@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-only
+// Copyright (c) 2026 Frema01
 /*
  * Parser for the factory data (efuse) of RTL8822B USB adapters.
  *

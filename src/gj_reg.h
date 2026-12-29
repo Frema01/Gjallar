@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
+/* Copyright (c) 2026 Frema01 */
 /*
  * RTL8822B registers. Addresses and bits are hardware facts documented by the
  * rtw88 driver, Copyright(c) 2018-2019 Realtek Corporation.

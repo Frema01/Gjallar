@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
+/* Copyright (c) 2026 Frema01 */
 /*
  * Code that only parses or builds data depends on this header and on nothing
  * else in the kernel. The same source is therefore built into the module and

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-only
+// Copyright (c) 2026 Frema01
 /*
  * Gain control for RTL8822B. The limits and steps are documented by the rtw88
  * driver, Copyright(c) 2018-2019 Realtek Corporation.

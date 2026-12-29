@@ -1,5 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-2.0-only
+# Copyright (c) 2026 Frema01
 # Runs as init inside the test VM. The test group is given on the kernel
 # command line as gjtest=<group>.
 G=/config/usb_gadget/g

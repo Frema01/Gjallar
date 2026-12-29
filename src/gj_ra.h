@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
+/* Copyright (c) 2026 Frema01 */
 /*
  * Which rates the firmware may use towards a station.
  *

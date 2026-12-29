@@ -12,4 +12,4 @@ Reports from other adapters are the most useful thing right now. Tell what works
 - Do not add firmware, or anything found by taking firmware apart.
 - Do not add ways around the channel and power limits of a country.
 
-By contributing, you agree that your work is licensed under GPL-2.0.
+By contributing, you agree that your work is licensed under GPL-2.0-only.

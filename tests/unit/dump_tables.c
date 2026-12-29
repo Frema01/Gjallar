@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-only
+// Copyright (c) 2026 Frema01
 /* Print the tables as the driver reads them, for tools/gen_tables.py check. */
 #include <stdio.h>
 

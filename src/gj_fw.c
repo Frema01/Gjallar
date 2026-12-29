@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-only
+// Copyright (c) 2026 Frema01
 /*
  * Parser for the firmware file of RTL8822B. The file has a 64 byte header
  * followed by up to three sections, each with an 8 byte checksum at the end.

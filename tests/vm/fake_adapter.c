@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-only
+// Copyright (c) 2026 Frema01
 /*
  * A simulated RTL8822B adapter for driver tests, built on FunctionFS.
  *

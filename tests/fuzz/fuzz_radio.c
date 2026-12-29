@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-only
+// Copyright (c) 2026 Frema01
 /* Gain, temperature and rates, with any readings and any access point. */
 #include <stdlib.h>
 

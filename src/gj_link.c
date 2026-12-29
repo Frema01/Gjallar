@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-only
+// Copyright (c) 2026 Frema01
 /*
  * The connection to an access point: what the chip and its firmware must know
  * about it, and the encryption keys.

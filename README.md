@@ -16,7 +16,7 @@ It can't be an access point, and Wi-Fi Direct, mesh, Bluetooth and power saving 
 
 ## Install
 
-You need Linux 6.18 or newer. On Kali and Debian, this gets what the build needs, and the firmware:
+You need Linux 6.18 or newer. So far I have only used it on Kali, with Linux 7.3 on arm64. On Kali and Debian, this gets what the build needs, and the firmware:
 
 ```
 sudo apt install build-essential linux-headers-$(uname -r) firmware-realtek iw
@@ -31,9 +31,22 @@ make
 sudo make install
 ```
 
-Then unplug the adapter and plug it in again.
+The kernel already has a driver for this chip, `rtw88_8822bu`. Only one of them can have the adapter, and the one that is loaded first gets it. So take the old one out, and load this one:
 
-The kernel already has a driver for this chip, `rtw88_8822bu`. Only one of them can have the adapter, so `make install` stops that one from loading by itself. To go back to it, run `sudo make uninstall` and plug the adapter in again.
+```
+sudo modprobe -r rtw88_8822bu
+sudo modprobe gjallar
+```
+
+You only do that once. `make install` also stops `rtw88_8822bu` from loading by itself, by adding `/etc/modprobe.d/gjallar.conf`. **That goes for every adapter that uses `rtw88_8822bu`, not only the one below.** If you have another one with this chip, it will not work until you load that driver by hand or go back.
+
+To go back:
+
+```
+sudo modprobe -r gjallar
+sudo make uninstall
+sudo modprobe rtw88_8822bu
+```
 
 ## Use
 
@@ -106,7 +119,7 @@ In USB 3 I found something worse. With much traffic in both directions, the chip
 ## Details about monitor mode
 
 - Frames that arrive around a channel change, and can't be placed for certain, are dropped and counted.
-- Injected frames get the rate, number of attempts and sequence number from the radiotap header. The driver reports whether an ACK came back. On the Kali kernel, ask for a rate and at least one retry, or it will not wait for the ACK.
+- Injected frames get the rate and number of attempts from the radiotap header, and keep the sequence number in their own 802.11 header. But if another interface that is up has the address of the sender, the kernel puts in its own number, unless the radiotap header asks it not to (`TX_NOSEQNO`). The driver reports whether an ACK came back. On the Kali kernel, ask for a rate and at least one retry, or it will not wait for the ACK.
 - A monitor interface can run next to a connection, on the channel of that connection. There is only one radio, so whoever comes first keeps its channel.
 - Most kernels don't let a monitor interface change channel while an ordinary interface is up, whatever the driver is. Kali's kernel does, as long as the ordinary one is not connected.
 - If you set the channel before the interface is up, Kali also writes a warning from mac80211 to the kernel log. It is harmless.
@@ -131,7 +144,7 @@ sudo modprobe -r rtw88_8822bu
 sudo insmod src/gjallar.ko
 ```
 
-There is a `dkms.conf` if you want the driver built again for each new kernel.
+There is a `dkms.conf` for building the driver again for each new kernel, but I have not tried it yet. DKMS does not stop `rtw88_8822bu` from loading, so copy `gjallar.conf` to `/etc/modprobe.d/` as well.
 
 ## Tests
 
@@ -142,7 +155,7 @@ There is a `dkms.conf` if you want the driver built again for each new kernel.
 | `make sparse` | Static check of the kernel module |
 | `make vmtest` | The driver against a simulated adapter in throwaway virtual machines |
 
-GitHub runs the first two on every change. They don't build the kernel module, and they don't use an adapter.
+GitHub runs the first two on every change, and builds the module for x86_64, both for the newest Kali kernel and for Linux 6.18. Nothing there uses an adapter.
 
 `make vmtest` is the big one. It boots small virtual machines where a program plays the role of the USB adapter, so nothing is loaded into your own kernel. It checks what the driver writes to the chip, compares much of it with rtw88, and then makes trouble: it pulls the adapter out at bad moments, damages USB data, crashes the chip and takes the access point away. The access point is hostapd.
 
@@ -174,9 +187,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) if you want to change something.
 
 ## Credits and licence
 
-Gjallar is licensed under GPL-2.0, see [LICENSE](LICENSE).
+Copyright (c) 2026 Frema01. Gjallar is licensed under GPL-2.0-only, see [LICENSE](LICENSE).
 
-The code is new, but the knowledge of the chip is not. Register meanings, start-up sequences and limits come from the [rtw88](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/net/wireless/realtek/rtw88) driver in Linux, Copyright(c) 2018-2019 Realtek Corporation. The radio tables are generated from its source, which is available under GPL-2.0 or BSD-3-Clause.
+The code is new, but the knowledge of the chip is not. Register meanings, start-up sequences and limits come from the [rtw88](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/net/wireless/realtek/rtw88) driver in Linux, Copyright(c) 2018-2019 Realtek Corporation. The radio tables are generated from its source, which is available under GPL-2.0 or BSD-3-Clause. `src/gj_tables_8822b.c` names the exact version, and what was changed.
 
 The firmware belongs to Realtek. It is not included here, and is loaded unchanged from your system.
 

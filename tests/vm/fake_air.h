@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
+/* Copyright (c) 2026 Frema01 */
 /*
  * The air between the simulated adapter and an access point in the same VM.
  *

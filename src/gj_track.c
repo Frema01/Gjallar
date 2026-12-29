@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-only
+// Copyright (c) 2026 Frema01
 /*
  * Adjustment of the radio while it runs, every two seconds: how sensitive the
  * receiver is, how much power the transmitter needs at this temperature, and

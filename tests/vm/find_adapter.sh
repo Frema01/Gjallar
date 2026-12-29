@@ -1,5 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-2.0-only
+# Copyright (c) 2026 Frema01
 # Check that a USB adapter is there, and that this user may lend it to a VM.
 #
 # usage: find_adapter.sh 2357:0138

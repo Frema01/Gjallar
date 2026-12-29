@@ -1,5 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-2.0-only
+# Copyright (c) 2026 Frema01
 # Run sparse on the module. "make C=1" does not work with the kernel headers
 # from Debian and Kali, because they lack a script it needs. Build first.
 set -eu

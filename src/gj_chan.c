@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-only
+// Copyright (c) 2026 Frema01
 #include "gj_chan.h"
 
 int gj_chan_init(struct gj_chan *chan, u8 primary, int center_offset_mhz,

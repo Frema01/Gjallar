@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-only
+// Copyright (c) 2026 Frema01
 /* Messages from the firmware, and frames that a program wants to send. */
 #include <stdlib.h>
 

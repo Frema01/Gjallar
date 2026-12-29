@@ -1,5 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-2.0-only
+# Copyright (c) 2026 Frema01
 # Connect to a real network with a real adapter, in a throwaway VM.
 #
 # usage: connect.sh <network> [gj|rtw]

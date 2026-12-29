@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-only
+// Copyright (c) 2026 Frema01
 #include "gj_tables.h"
 
 void gj_table_start(struct gj_table_iter *it, const struct gj_table *table,

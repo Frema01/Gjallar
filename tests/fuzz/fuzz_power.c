@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-only
+// Copyright (c) 2026 Frema01
 /* No factory data may give a transmit power the chip can not hold. */
 #include <stdlib.h>
 

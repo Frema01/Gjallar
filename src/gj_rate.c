@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-only
+// Copyright (c) 2026 Frema01
 /*
  * Rate numbers of RTL8822B. The numbering is a hardware fact documented by the
  * rtw88 driver, Copyright(c) 2018-2019 Realtek Corporation.
