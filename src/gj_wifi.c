@@ -831,6 +831,7 @@ static void add_debugfs(struct gj_dev *gj)
 	ADD(rx_unknown_channel);
 	ADD(rx_corrupt);
 	ADD(rx_usb_errors);
+	ADD(rx_jams);
 	ADD(tx_frames);
 	ADD(tx_refused);
 	ADD(tx_usb_errors);

@@ -23,6 +23,7 @@
  * take at once, a few in each transfer (a batch). The chip is asked about the
  * fate of some of them, because a report about each would cost too much.
  */
+#include <linux/crc32.h>
 #include <linux/etherdevice.h>
 #include <linux/jiffies.h>
 #include <linux/ktime.h>
@@ -37,6 +38,8 @@
 #define MAX_RESETS		50	/* without a transfer that works */
 #define REPORT_TIMEOUT_MS	500
 #define USB_TIMEOUT_MS		3000
+#define LOOK_MS			50	/* between looks at the reception */
+#define MAX_JAMS		5	/* without anything received in between */
 #define DRAIN_TIMEOUT_MS	100
 #define MAX_WAITING		4096	/* only reached without a socket */
 #define MIN_FRAME_LEN		10	/* ACK and CTS */
@@ -63,6 +66,7 @@ static void rx_complete(struct urb *urb)
 		gj->rx_stopped = true;
 	else if (!urb->status)
 		gj->rx_resets = 0;
+	gj->rx_transfers++;
 	if (gj->rx_on)
 		list_add_tail(&rx->list, &gj->rx_done);
 	spin_unlock_irqrestore(&gj->rx_lock, flags);
@@ -164,6 +168,20 @@ static void fill_rate(struct ieee80211_rx_status *status,
 		status->enc_flags |= 1 << RX_ENC_FLAG_STBC_SHIFT;
 }
 
+/*
+ * The chip checks frames as they come from the air. When its reception jams,
+ * see check_reception(), some are damaged after that. A frame that the chip has
+ * decrypted cannot be checked, because the checksum is of the encrypted one.
+ */
+static bool damaged_in_chip(const struct gj_rx_entry *entry)
+{
+	u32 len = entry->len - GJ_RX_FCS_SIZE;
+
+	return !entry->fcs_error && !entry->decrypted &&
+	       ~crc32_le(~0, entry->data, len) !=
+	       get_unaligned_le32(entry->data + len);
+}
+
 static void rx_frame(struct gj_dev *gj, const struct gj_rx_entry *entry,
 		     struct list_head *list)
 {
@@ -172,6 +190,10 @@ static void rx_frame(struct gj_dev *gj, const struct gj_rx_entry *entry,
 	unsigned int i;
 	u8 channel;
 
+	if (damaged_in_chip(entry)) {
+		gj->stats.rx_corrupt++;
+		return;
+	}
 	channel = channel_of(gj, entry);
 	/* 802.11b on 5 GHz does not exist, so the label must be wrong. */
 	if (!channel || (channel > 14 && entry->rate.mod == GJ_MOD_CCK)) {
@@ -1162,10 +1184,43 @@ static bool reset_stopped(struct gj_dev *gj)
 	return hopeless;
 }
 
+/*
+ * In USB 3 the chip may stop moving received frames from its memory to USB, most
+ * often with much traffic. No transfer fails, and it does not end by itself.
+ * Then frames wait in the chip in two looks after each other, while none come
+ * out. Returns true if a new start of that part does not help.
+ */
+static bool check_reception(struct gj_dev *gj)
+{
+	unsigned int transfers = READ_ONCE(gj->rx_transfers);
+	u32 waiting = 0;
+
+	if (transfers != gj->rx_transfers_seen) {
+		gj->rx_transfers_seen = transfers;
+		gj->rx_last = jiffies;
+		gj->rx_waiting = 0;
+		gj->rx_jams = 0;
+		return false;
+	}
+	/* With no buffer to move them to, they wait for this driver. */
+	if (usb_anchor_empty(&gj->rx_anchor) || gj_mac_rx_waiting(gj, &waiting))
+		return false;
+	if (!waiting || !gj->rx_waiting) {
+		gj->rx_waiting = waiting;
+		return false;
+	}
+	gj->rx_waiting = 0;
+	gj->stats.rx_jams++;
+	dev_dbg(gj->dev, "the reception is jammed with %u frames\n", waiting);
+	gj_mac_free_reception(gj);
+	return ++gj->rx_jams > MAX_JAMS;
+}
+
 static void watchdog(struct work_struct *work)
 {
 	struct gj_dev *gj = container_of(work, struct gj_dev, watchdog.work);
-	bool alive = true, stuck;
+	bool alive = true, stuck, deaf;
+	unsigned int next = LOOK_MS;
 
 	if (gj->restarting)
 		return;
@@ -1174,22 +1229,31 @@ static void watchdog(struct work_struct *work)
 	/* Also starts again what could not be sent the last time. */
 	gj_data_wake(gj);
 	stuck |= check_slots(gj);
-	/* An error here is an unplugged adapter or a passing USB problem. */
-	if (gj_chip_is_alive(gj, &alive))
-		alive = true;
+	deaf = check_reception(gj);
+	if (time_after_eq(jiffies, gj->next_check)) {
+		gj->next_check = jiffies + msecs_to_jiffies(WATCHDOG_MS);
+		/* An error is an unplugged adapter or a passing USB problem. */
+		if (gj_chip_is_alive(gj, &alive))
+			alive = true;
+	}
 
-	if (stuck || !alive) {
+	if (stuck || deaf || !alive) {
 		dev_warn(gj->dev, "%s, starting it again\n",
+			 !alive ? "the adapter has lost its state" :
 			 stuck ? "the adapter stopped taking frames" :
-				 "the adapter has lost its state");
+				 "the adapter stopped giving frames");
 		gj->stats.restarts++;
 		gj->restarting = true;
 		ieee80211_restart_hw(gj->hw);
 		return;		/* gj_data_start() starts the watchdog again */
 	}
+	/* Where nothing is heard, there is nothing to look after. */
+	if (time_after(jiffies, gj->rx_last + msecs_to_jiffies(WATCHDOG_MS)) &&
+	    !gj->rx_waiting)
+		next = WATCHDOG_MS;
 	/* If something went wrong in the meantime, it already runs sooner. */
 	queue_delayed_work(system_percpu_wq, &gj->watchdog,
-			   msecs_to_jiffies(WATCHDOG_MS));
+			   msecs_to_jiffies(next));
 }
 
 int gj_data_start(struct gj_dev *gj)
@@ -1219,6 +1283,10 @@ int gj_data_start(struct gj_dev *gj)
 	for (i = 0; i < GJ_RX_URBS; i++)
 		rx_submit(gj, &gj->rx_urbs[i], GFP_KERNEL);
 
+	gj->rx_waiting = 0;
+	gj->rx_jams = 0;
+	gj->rx_last = jiffies;
+	gj->next_check = jiffies + msecs_to_jiffies(WATCHDOG_MS);
 	gj->restarting = false;
 	schedule_delayed_work(&gj->watchdog, msecs_to_jiffies(WATCHDOG_MS));
 	return 0;

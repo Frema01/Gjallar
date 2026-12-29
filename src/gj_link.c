@@ -86,7 +86,7 @@ int gj_link_open(struct gj_dev *gj, const u8 *addr)
 	ret = gj_link_set_bssid(gj, none);
 	if (ret)
 		return ret;
-	ret = gj_update32(gj, REG_CR, CR_PORT_STATE, 0);
+	ret = gj_update8(gj, REG_CR_2, CR_2_PORT_STATE, 0);
 	if (ret)
 		return ret;
 	ret = gj_write8(gj, REG_BCN_CTRL, addr ? BCN_CTRL_FOLLOW : 0);
@@ -107,9 +107,9 @@ int gj_link_set_associated(struct gj_dev *gj, bool associated, u16 id)
 {
 	int ret;
 
-	ret = gj_update32(gj, REG_CR, CR_PORT_STATE,
-			  FIELD_PREP(CR_PORT_STATE, associated ?
-						    CR_PORT_CONNECTED : 0));
+	/* The watchdog writes to the first byte, see check_reception(). */
+	ret = gj_update8(gj, REG_CR_2, CR_2_PORT_STATE,
+			 associated ? CR_2_PORT_CONNECTED : 0);
 	if (ret)
 		return ret;
 	ret = gj_update32(gj, REG_ASSOCIATION_ID, ASSOCIATION_ID,

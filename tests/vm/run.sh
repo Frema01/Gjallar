@@ -44,6 +44,7 @@ jobs=${JOBS:-$(nproc)}
 root=$out/initramfs
 usb=
 if [ -n "${ADAPTER:-}" ]; then
+	"$here/find_adapter.sh" "$ADAPTER"
 	usb="-device qemu-xhci -device usb-host,vendorid=0x${ADAPTER%:*},productid=0x${ADAPTER#*:}"
 	jobs=1
 fi
@@ -139,7 +140,7 @@ fi
 poison="init_on_free=1 page_poison=1 debug_pagealloc=on kfence.sample_interval=100"
 
 for g in "$@"; do echo "$g"; done | xargs -P "$jobs" -I '{}' sh -c "
-	timeout $((180 + ${MINUTES:-1} * 120)) $qemu $usb -smp 2 -m 384 -nographic -no-reboot -nic none \
+	timeout --foreground $((180 + ${MINUTES:-1} * 120)) $qemu $usb -smp 2 -m 384 -nographic -no-reboot -nic none \
 		-kernel '$kernel' -initrd '$out/initramfs.cpio' \
 		-append 'console=$console quiet panic=-1 oops=panic slub_debug=FZPU $poison gjtest={}' \
 		< /dev/null > '$out/vm-{}.log' 2>&1 || true"

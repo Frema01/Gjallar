@@ -12,6 +12,8 @@ here=$(cd "$(dirname "$0")" && pwd)
 [ $# -gt 0 ] || { sed -n '3,9s/^# \{0,1\}//p' "$0" >&2; exit 1; }
 network=$1
 group=realnet${2:-gj}
+export ADAPTER="${ADAPTER:-2357:0138}"
+"$here/find_adapter.sh" "$ADAPTER"
 
 umask 077
 dir=$(mktemp -d)
@@ -45,7 +47,7 @@ network={
 END
 unset password
 
-export ADAPTER="${ADAPTER:-2357:0138}" WPA_CONF="$dir/wpa.conf"
+export WPA_CONF="$dir/wpa.conf"
 log=$dir/vm/vm-$group.log
 shown=0
 show() {	# the results that have come since the last time

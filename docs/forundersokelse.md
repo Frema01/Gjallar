@@ -70,7 +70,7 @@ Kontrollert mot Linux-hovedgrenen (7.4 under utvikling) 24. desember 2026.
 | Mottaket på 2,4 GHz er borte etter noen kanalbytter | **Finnes fortsatt, funnet av oss** | **[Målt]** 18 av 56 bytter med rtw88, se under. |
 | Mistede pakker vises ikke | **Finnes fortsatt** | **[Kode]** Når køen når 512 buffere, kastes data med bare en feilsøkingsmelding. |
 | Opplasting stopper i USB 3 | **Ny og åpen** | **[Rapportert]** 22. desember i [sak 473](https://github.com/lwfinger/rtw88/issues/473). En rettelse er sendt inn, men er ikke i hovedgrenen. Årsaken står under. |
-| Tidsavbrudd fra firmware på RTL8822BU | **Åpen, trolig flere årsaker** | **[Rapportert]** i [sak 430](https://github.com/lwfinger/rtw88/issues/430). Flere ser det bare i USB 3. **[Simulert]** Et stoppet USB-endepunkt gir noen av de samme feilmeldingene som i saken. |
+| Tidsavbrudd fra firmware på RTL8822BU | **Åpen, trolig flere årsaker** | **[Rapportert]** i [sak 430](https://github.com/lwfinger/rtw88/issues/430). Flere ser det bare i USB 3. **[Målt]** Mottaket i brikken låser seg i USB 3, også med rtw88, som da skriver den samme meldingen. Se `utviklingsplan.md`. **[Simulert]** Et stoppet USB-endepunkt gir noen av de samme feilmeldingene. |
 | Høy CPU-bruk på Raspberry Pi 5 | **Åpen, én rapport** | **[Rapportert]** i [sak 446](https://github.com/lwfinger/rtw88/issues/446). Må gjenskapes. |
 | Nedlasting stopper på 5 GHz | **Uavklart** | **[Rapportert]** i [sak 402](https://github.com/lwfinger/rtw88/issues/402). Én bruker ble kvitt feilen med firmware 30. Kali har allerede 30.20.0. |
 | Aksesspunkt krasjer under last | **Rettet i hovedgrenen** | **[Kode]** Rettelsen kom i oktober 2026. En bruker bekreftet at den virker i [sak 438](https://github.com/lwfinger/rtw88/issues/438). |
@@ -100,7 +100,7 @@ Feilen ligger i samspillet mellom driveren og mac80211, ikke i adapteret.
 - Kali har en endring i kjernen som fjerner denne kontrollen. Der svarer kommandoen at alt gikk bra, men radioen flytter seg ikke. **[Kode]** og **[Simulert]**
 - NetworkManager åpner gjerne `wlan0` av seg selv. Derfor kan låsingen komme uten at brukeren har gjort noe.
 
-Dette passer med låsingen som er grunnen til prosjektet. Det er ikke bekreftet på et ekte adapter.
+Dette passer med låsingen som er grunnen til prosjektet, men er ikke bekreftet på et ekte adapter. En annen årsak er bekreftet der: I USB 3 kan mottaket i brikken låse seg, og med rtw88 kommer det ikke tilbake. **[Målt]** Se `utviklingsplan.md`.
 
 ### Hvorfor opplasting stopper i USB 3
 
@@ -181,7 +181,8 @@ Dette er en teknisk gjennomgang av lisenstekstene, ikke juridisk rådgivning.
 - Om T3U Plus gir samme kanalbyttetider som T3U.
 - Om andre T3U Plus har samme radiovariant. Vår har type 3 og brikkeversjon D.
 - Om firmwarens raske kanalbytte er stabilt i en mac80211-driver.
-- Om USB 3 virker stabilt over tid og under stor belastning. Monitor mode og injeksjon virker i USB 3. I en virtuell maskin forsvinner adapteret når det bytter fra USB 2 til USB 3, og må kobles til igjen.
+- Hva som får mottaket i brikken til å låse seg i USB 3. Driveren løser det opp, men kan ikke hindre det.
+- Om USB 3 virker stabilt i mange timer. Monitor mode, injeksjon og vanlig Wi-Fi virker i korte prøver. I en virtuell maskin forsvinner adapteret når det bytter fra USB 2 til USB 3, og må kobles til igjen.
 
 ## 10. Kilder
 

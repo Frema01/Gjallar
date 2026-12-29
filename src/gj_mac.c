@@ -294,3 +294,24 @@ int gj_mac_wait_sent(struct gj_dev *gj, unsigned long outs)
 	}
 	return 0;
 }
+
+int gj_mac_rx_waiting(struct gj_dev *gj, u32 *frames)
+{
+	u32 val;
+	int ret;
+
+	ret = gj_read32(gj, REG_RX_WAITING, &val);
+	if (!ret)
+		*frames = val & RX_WAITING_IDLE ? 0 :
+			  FIELD_GET(RX_WAITING_FRAMES, val);
+	return ret;
+}
+
+int gj_mac_free_reception(struct gj_dev *gj)
+{
+	int ret;
+
+	ret = gj_write8(gj, REG_CR, CR_RUNNING & ~CR_RX_DMA);
+	/* Without this the watchdog finds a chip that has lost its state. */
+	return gj_write8(gj, REG_CR, CR_RUNNING) ?: ret;
+}

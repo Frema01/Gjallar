@@ -10,7 +10,7 @@ In Norse mythology, Gjallarhorn is the horn that can be heard in all worlds.
 |---|---|---|
 | Monitor mode, 2.4 and 5 GHz | Works | Works |
 | Packet injection | Works | Works |
-| Wi-Fi with a password | Works | Not tried yet |
+| Wi-Fi with a password | Works | Works |
 
 It can't be an access point, and Wi-Fi Direct, mesh, Bluetooth and power saving are not supported.
 
@@ -65,7 +65,7 @@ echo "options gjallar usb3=0" | sudo tee /etc/modprobe.d/gjallar-usb2.conf
 
 Unplug the adapter, run `sudo modprobe -r gjallar`, and plug it in again. Delete the file if you change your mind.
 
-**Reception is poor on 2.4 GHz.** USB 3 can disturb that band. Try to stay in USB 2, as described above.
+**Reception is poor on 2.4 GHz.** USB 3 disturbs that band. On channel 11 I heard about a third as many packets in USB 3 as in USB 2. For capture on 2.4 GHz, stay in USB 2, as described above.
 
 **The module will not load, and Secure Boot is on.** It has to be signed with a key that your machine trusts. If Secure Boot is off, you can ignore what `make install` says about `signing_key.pem`.
 
@@ -101,6 +101,8 @@ I use this adapter mostly for monitor mode, and it kept locking up. While lookin
 
 On a channel it stays on, the two hear about the same. I have not compared speed or CPU use.
 
+In USB 3 I found something worse. With much traffic in both directions, the chip stops handing over what it receives, and it stays that way. That happened with both drivers, within seconds. With `rtw88` the connection was gone 4 of 4 times. Gjallar notices it after about a tenth of a second and gets the chip going again, and the connection survived 33 of 33 times. The same happens in monitor mode on 2.4 GHz if you also ask for damaged frames (`fcsfail`): `rtw88` went deaf within seconds 4 of 4 times, while Gjallar kept hearing. I don't know what makes the chip do this, and I have only seen it from a virtual machine.
+
 ## Details about monitor mode
 
 - Frames that arrive around a channel change, and can't be placed for certain, are dropped and counted.
@@ -115,7 +117,9 @@ On a channel it stays on, the two hear about the same. I have not compared speed
 
 It connects to open, WPA2 and WPA3 networks with 802.11n and 802.11ac. The chip encrypts CCMP, and the kernel takes care of the other ciphers.
 
-If the chip loses its state or USB stops, the driver starts the adapter again and keeps the connection if it can. Counters for lost frames, errors and restarts are in `/sys/kernel/debug/ieee80211/phy0/gjallar/`.
+If the chip loses its state or USB stops, the driver starts the adapter again and keeps the connection if it can. Now and then the chip damages a frame when it stops like that in USB 3. The driver checks every frame that the chip has not decrypted, and drops the bad ones. For the rest it is up to TCP and UDP to notice.
+
+Counters for lost frames, errors and restarts are in `/sys/kernel/debug/ieee80211/phy0/gjallar/`.
 
 ## More ways to install
 

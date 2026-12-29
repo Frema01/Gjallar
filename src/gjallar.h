@@ -93,8 +93,9 @@ struct gj_stats {
 	u32 rx_frames;
 	u32 rx_fcs_errors;
 	u32 rx_unknown_channel;	/* dropped, the channel was uncertain */
-	u32 rx_corrupt;		/* buffers with an invalid entry */
+	u32 rx_corrupt;		/* damaged between the radio and here */
 	u32 rx_usb_errors;
+	u32 rx_jams;		/* in the chip, see check_reception() */
 	u32 tx_frames;
 	u32 tx_refused;		/* the frame could not be described */
 	u32 tx_usb_errors;
@@ -191,6 +192,13 @@ struct gj_dev {
 	bool rx_on;
 	bool rx_stopped;	/* the endpoint must be reset */
 	unsigned int rx_resets;	/* since the last transfer that worked */
+	unsigned int rx_transfers;	/* that have ended */
+	/* Only for the watchdog, to notice a reception that is jammed */
+	unsigned int rx_transfers_seen;
+	unsigned int rx_jams;	/* since the last transfer */
+	u32 rx_waiting;		/* frames in the chip the last time */
+	unsigned long rx_last;	/* when there was a new transfer */
+	unsigned long next_check;	/* of everything else */
 	struct gj_rx_clock rx_clock;
 
 	/* Transmission */
@@ -282,6 +290,10 @@ int gj_mac_set_filter(struct gj_dev *gj, unsigned int flags);
 /* Wait until the chip has sent all frames from these endpoints. */
 int gj_mac_wait_sent(struct gj_dev *gj, unsigned long outs);
 int gj_mac_ask_calibration(struct gj_dev *gj);
+/* How many received frames wait in the chip, if it is not moving them now. */
+int gj_mac_rx_waiting(struct gj_dev *gj, u32 *frames);
+/* Start the part that moves them to USB again. The frames are kept. */
+int gj_mac_free_reception(struct gj_dev *gj);
 
 /* gj_phy.c */
 const struct gj_front_end *gj_phy_front_end(u8 rfe_type);

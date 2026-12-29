@@ -147,7 +147,7 @@ Det simulerte adapteret bygger på vår forståelse av brikken. Det viser at dri
 - En tilkobling med overføring av 2 MB brukte omtrent en tredel så mange registeroverføringer som i rtw88 (rundt 5 600 mot 16 300). Selve filoverføringen tok like lang tid, fordi simulatoren er flaskehalsen.
 - Forskjellene fra rtw88 som testen godtar, står med begrunnelse i `tests/vm/init.sh`.
 - Under stor belastning meldte kjernen én gang om bruk av frigjort minne i `mac80211_hwsim`, den simulerte ruteren i Linux. Funksjonen leser lengden på en pakke etter at en annen tråd kan ha frigjort den. Gjallar er ikke involvert, og testen hopper bare over akkurat den meldingen.
-- Hele testsettet besto 29. desember 2026: 238 kontroller i 31 grupper. To kjøringer tidligere samme dag hadde to feil hver. Tre av dem skyldtes testene selv, som ikke tålte at maskinen var treg, og er rettet. Den fjerde står under [Uavklart](#uavklart).
+- Hele testsettet besto 29. desember 2026: 240 kontroller i 31 grupper. Tre kjøringer tidligere samme dag hadde to feil hver. Fem av dem skyldtes testene selv, som ikke tålte uheldige sammentreff eller at maskinen var treg, og er rettet. Den sjette står under [Uavklart](#uavklart).
 
 ### Første resultater på ekte adapter
 
@@ -212,17 +212,54 @@ Vi sendte prøveforespørsler til eget nett, 20 med hver hastighet, og lyttet et
 29. desember 2026, samme adapter og engangs-VM, 5000 Mbit/s.
 
 - Driveren ba adapteret om å bytte til USB 3, og det kom tilbake i USB 3. I den virtuelle maskinen måtte det kobles til på nytt for hånd.
-- Adapteret forsvant før det bekreftet den siste skrivingen. Driveren meldte det som en feil (`-71`), selv om byttet virket. Det er rettet, og simulatoren etterligner det nå. Selve byttet er ikke kjørt på nytt på ekte adapter etter rettelsen.
+- Adapteret forsvant før det bekreftet den siste skrivingen. Driveren meldte det som en feil (`-71`), selv om byttet virket. Det er rettet og kontrollert på ekte adapter, og simulatoren etterligner det nå.
 - Radioen godtok alle 124 lovlige kombinasjoner av kanal og bredde i Norge, 20, 40 og 80 MHz på begge bånd. Den hørte noen på 85 av dem. På resten var det stille, og det sier ikke om mottaket virker der.
 - Ingen av 72 besøk var døve (56 på 2,4 GHz og 16 på 5 GHz).
 - Under hopping med 168 bytter ble 0 av 580 beacons merket med feil kanal.
 - Alle 280 injiserte pakker fikk en rapport. På 5 GHz med 80 MHz ble 99 av 100 bekreftet med hastighetene som finnes på båndet. På 2,4 GHz ble 78 av 140 bekreftet, og det varierte mye med hastigheten, som i USB 2.
 - Etter opp og ned, omstart, løsrivelse og omlasting hørte adapteret naboene igjen på første forsøk, 15 av 15 ganger.
 - Fire minutter sammenhengende lytting ga 23 048 pakker uten feil i noen teller. På kanal 36 kom 93 til 98 beacons fra eget nett per 10 sekunder.
-- På kanal 11 varierte eget nett mye, fra 2 til 76 beacons per 10 sekunder, med et signal på rundt -68 dBm. rtw88 hørte ikke mer da den ble målt rett etterpå: 87 til 107 beacons fra alle nett på 5 sekunder, mot 88 til 140 med Gjallar. Brikken meldte om flere falske treff enn i de fleste målingene i USB 2. Om det skyldes USB 3, må måles med adapteret på samme sted i begge moduser.
+- På kanal 11 varierte eget nett mye, fra 2 til 76 beacons per 10 sekunder, med et signal på rundt -68 dBm. rtw88 hørte ikke mer da den ble målt rett etterpå: 87 til 107 beacons fra alle nett på 5 sekunder, mot 88 til 140 med Gjallar. Brikken meldte om flere falske treff enn i de fleste målingene i USB 2. Det skyldes trolig USB 3, se neste punkt.
+- USB 3 forstyrrer mottaket på 2,4 GHz. Med adapteret på samme sted nær ruteren, rett etter hverandre, hørte det 187 til 234 pakker på kanal 11 per 6 sekunder i USB 3, mot 645 til 735 i USB 2. Beacons falt fra 253–317 til 117–138, og de falske treffene ble to til fem ganger så mange. På kanal 36 var det ingen forskjell. Til opptak på 2,4 GHz er USB 2 best (`usb3=0`).
 - Automatisk forsterkning hørte mer enn en fast, følsom verdi på kanal 11: 2 420 mot 2 082 pakker, og flest i alle sju rundene. Den beholdes i monitor mode.
-- Én mottatt blokk hadde et ugyldig innslag og ble forkastet i den første prøven med hopping. Det skjedde ikke igjen på 1 080 nye bytter, så årsaken er ukjent. Driveren kan nå skrive ut en slik blokk: `echo 'format damaged +p' > /sys/kernel/debug/dynamic_debug/control`.
-- Tilkobling med passord, opplasting over tid og hastighet er ikke prøvd i USB 3.
+- Full tilkobling med passord lyktes tre av tre ganger, på 3,5 til 3,7 sekunder, med 866,7 Mbit/s på lufta og 0 av 200 pinger tapt. Under full trafikk låste mottaket seg, se under.
+- Hastighet er ikke målt.
+
+### Mottaket låser seg i USB 3
+
+Funnet og rettet 29. desember 2026. Etter full opplasting forsvant nettet og kom ikke tilbake, uten at en eneste USB-overføring hadde feilet.
+
+**Hva som skjer**
+
+- Brikken slutter å flytte mottatte pakker fra sitt eget minne til USB. Register `0x0284` viser at 18 til 44 pakker venter og at flyttingen ikke er ferdig, og tallet endrer seg ikke mer.
+- Radioen hører fortsatt, brikken sender fortsatt, og alle USB-buffere hos driveren er ledige. Rapportene om sendte pakker går samme vei som mottatte pakker, så de uteblir også.
+- Å nullstille USB-endepunktet hjelper ikke. Å slå brikken av og på hjelper, og det gjør også å skru mottaksdelen av og på med bit 3 i `REG_CR`. Da kommer pakkene som ventet.
+- Rett før og etter en låsing kan pakker være ødelagt, med de samme åtte bytene om og om igjen. Brikken har da allerede kontrollert dem og sier at de er i orden.
+- rtw88 har samme feil. Med 32 pinger på 1 400 byte underveis om gangen døde mottaket 4 av 4 ganger innen 6 sekunder, og kom ikke tilbake. rtw88 meldte `failed to get tx report from firmware`, som i [sak 430](https://github.com/lwfinger/rtw88/issues/430).
+- Det skjer også i monitor mode på 2,4 GHz når ødelagte pakker tas med (`flags fcsfail`). På kanal 11 ble rtw88 døv innen få sekunder i 4 av 4 kjøringer, og et kanalbytte hjalp ikke. Registeret viste den samme låsingen, og den samme biten i `REG_CR` fikk rtw88 til å høre igjen en kort stund. Gjallar hørte hele veien i 2 av 2 kjøringer, med 12 og 13 låsinger som ble løst opp. Uten ødelagte pakker hørte begge driverne normalt.
+
+**Hva driveren gjør**
+
+- Kommer det ingen overføringer på 50 ms, spør den brikken om det venter pakker der. Gjør det det to ganger på rad, skrur den mottaksdelen av og på. Hjelper ikke det etter seks forsøk, starter den adapteret på nytt.
+- Den regner etter kontrollsummen på alle pakker som brikken ikke har dekryptert, og forkaster dem som ikke stemmer. På kanal 36 var den enig med brikken om alle pakkene, over 3 300.
+- `rx_jams` teller låsingene, og `rx_corrupt` pakkene som er forkastet.
+
+**Resultat med samme adapter**
+
+| Trafikk begge veier i USB 3 | Mottaket overlevde |
+|---|---|
+| rtw88 | 0 av 4 |
+| Gjallar uten rettelsen | 2 av 27, medregnet prøvene med andre innstillinger |
+| Gjallar med rettelsen | 33 av 33 |
+
+Den lange prøven tok fire runder med tre tilkoblinger, pinger, 15 sekunder full opplasting og 15 sekunder begge veier. Mottaket låste seg 72 ganger, og forbindelsen ble aldri brutt.
+
+**Det vi ikke vet**
+
+- Hva som utløser låsingen inne i brikken. Den kommer 1 til 2 ganger i sekundet med trafikk begge veier, og sjelden med bare opplasting.
+- Disse innstillingene ble prøvd uten at det hjalp: samling av mottatte pakker av, mindre og med annen ventetid, annen størrelse på USB-bolkene, ingen deling mellom pakker og meldinger, biten i `0xFE5B` av, kortere A-MPDU fra ruteren, ingen rapporter, ingen registerlesing under trafikken, og å ta imot alle pakker i stedet for å la brikken forkaste noen.
+- Om det skjer like ofte uten en virtuell maskin, og om det skjer i USB 2.
+- Pakker som brikken har dekryptert, kan ikke kontrolleres slik. Noen få av dem slipper derfor ødelagt gjennom, og må stoppes av kontrollsummen i TCP eller UDP. Vi så 34 på rundt 184 000 pakker, før sjekken kom.
 
 ### Kjente feil i rtw88, prøvd på begge drivere
 
@@ -238,7 +275,7 @@ Alt er prøvd mot det samme simulerte adapteret på Kali-kjernen.
 | Nedlasting av 24 MB på 5 GHz | Ingen stopp | Ingen stopp |
 
 - Gjallar forkaster pakker som kommer akkurat under et kanalbytte og ikke kan plasseres sikkert. De telles. I samme test rakk Gjallar 54 kanalbytter og rtw88 30.
-- Den manglende biten for USB 3 gjaldt også Gjallar og er rettet. Om den hjelper, kan bare vises på et ekte adapter.
+- Den manglende biten for USB 3 gjaldt også Gjallar og er rettet. På ekte adapter gjorde den ingen forskjell for låsingen i USB 3.
 - CPU-bruken var omtrent lik ved nedlasting: samlet 3 % lavere med Gjallar i tre parvise runder på 12 MB, men 9 % høyere i én runde på 24 MB. Forskjellen er mindre enn variasjonen mellom rundene. Simuleringen bruker også CPU selv, så dette må måles på en Pi 5.
 - På vanlige kjerner svarer kjernen selv «opptatt» på et kanalbytte mens `wlan0` er oppe. Det kan ikke en driver endre. Monitor-grensesnittet beholder likevel kanalen det har.
 
@@ -272,9 +309,9 @@ Alt er prøvd mot det samme simulerte adapteret på Kali-kjernen.
 
 **USB og drift**
 
-- Virker byttet til USB 3 uten hjelp på en vanlig maskin, og forstyrrer USB 3 mottaket på 2,4 GHz?
-- Hvorfor kom det én ødelagt blokk i USB 3?
-- Holder opplasting i USB 3 over tid? `usb_resets` viser hvor ofte et endepunkt er nullstilt, og bør stå på 0.
+- Virker byttet til USB 3 uten hjelp på en vanlig maskin?
+- Hvor ofte låser mottaket seg i USB 3 uten en virtuell maskin, og hva koster det i hastighet? `rx_jams` teller.
+- Holder opplasting i USB 3 i flere timer? `usb_resets` viser hvor ofte et endepunkt er nullstilt, og bør stå på 0.
 - Stopper lange nedlastinger på 5 GHz, og kommer det tidsavbrudd fra firmware?
 - Endrer brikken selv noen av radioregistrene som driveren husker?
 - Hvor lang tid tar oppstarten, og hvor mye kan den kortes ned?
@@ -337,6 +374,6 @@ sudo iw dev mon0 set freq 5180 80MHz
 - Bytter ruteren kanal, kan ikke tilkoblingen følge etter så lenge et monitor-grensesnitt har valgt den gamle kanalen. Den kommer tilbake når monitor-grensesnittet lukkes.
 - Navnet på `phy` kan være et annet. `iw phy` viser det.
 - Driverne `rtw88_8822bu` og `88x2bu` må ikke være lastet samtidig, fordi de tar det samme adapteret.
-- `usb3=0` holder adapteret i USB 2. Det kan hjelpe hvis USB 3 forstyrrer mottaket på 2,4 GHz.
+- `usb3=0` holder adapteret i USB 2. USB 3 forstyrrer mottaket på 2,4 GHz, så det er best til opptak der.
 - Tellerne ligger i `/sys/kernel/debug/ieee80211/phy0/gjallar/`.
 - Kali-kjernen ber om at injiserte pakker sendes én gang uten å vente på ACK. Ber verktøyet om både en hastighet og flere forsøk i radiotap-hodet, venter Gjallar likevel på ACK.

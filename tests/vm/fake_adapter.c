@@ -36,7 +36,7 @@ enum mode {
 	EFUSE_BLANK, EFUSE_GARBAGE, NO_MAC, STALL, HANG, VANISH, SHORT_READ,
 	RFE_UNKNOWN, ONE_STREAM, FW_CHECKSUM, FW_NO_BOOT, FW_NO_PAGE,
 	FW_BULK_HANG, FW_NO_REPORT, NO_CHANNEL, USB2, USB2_PORT, NO_TX_REPORT,
-	TX_HANG, SLOW_AIR, AP, USB2_QUICK,
+	TX_HANG, SLOW_AIR, AP, USB2_QUICK, RX_JAM, RX_JAM_HARD,
 };
 
 static const char *const mode_names[] = {
@@ -46,13 +46,14 @@ static const char *const mode_names[] = {
 	"fw-checksum", "fw-no-boot", "fw-no-page", "fw-bulk-hang",
 	"fw-no-report", "no-channel", "usb2", "usb2-port", "no-tx-report",
 	"tx-hang", "slow-air", "ap", "usb2-quick",
+	"rx-jam", "rx-jam-hard",
 };
 
 static uint8_t mem[65536];
 static uint8_t efuse[1024];
 static enum mode mode;
 static bool powered;
-static volatile bool hang;	/* set by SIGUSR2 in the mode tx-hang */
+static volatile bool hang;	/* set by SIGUSR2 in tx-hang and rx-jam */
 
 /* Frames that wait to be sent, in the mode slow-air. */
 #define MAX_SLOW_FRAME	256
@@ -273,6 +274,11 @@ static void init_model(void)
 	}
 }
 
+static bool rx_jammed(void)
+{
+	return hang && (mode == RX_JAM || mode == RX_JAM_HARD);
+}
+
 static uint8_t model_read(uint16_t addr)
 {
 	int i;
@@ -287,6 +293,11 @@ static uint8_t model_read(uint16_t addr)
 	}
 	if (addr == 0x100 && !powered)
 		return 0xea;
+	/* Received frames that wait in the chip, and whether it moves them. */
+	if (addr == 0x286)
+		return rx_jammed() ? 0 : 0x02;
+	if (addr == 0x287)
+		return rx_jammed() ? 0x29 : 0;
 	if (addr == 0x06) {
 		/* Regulators are stable once they run and are not isolated. */
 		bool up = (mem[0x20] & 1) && !(mem[0x00] & 0x20) &&
@@ -552,6 +563,19 @@ static int rf_channel(void)
 	return mem[RF_BASE(0) + 0x18 * 4];
 }
 
+static uint32_t checksum(const uint8_t *p, int len)
+{
+	uint32_t crc = ~0u;
+	int bit;
+
+	while (len-- > 0) {
+		crc ^= *p++;
+		for (bit = 0; bit < 8; bit++)
+			crc = crc >> 1 ^ (crc & 1 ? 0xedb88320 : 0);
+	}
+	return ~crc;
+}
+
 static int put_entry(uint8_t *p, const struct rx_frame *f, const uint8_t *body,
 		     int len, uint32_t tsf)
 {
@@ -584,6 +608,9 @@ static int put_entry(uint8_t *p, const struct rx_frame *f, const uint8_t *body,
 		n += 32;
 	}
 	memcpy(p + n, body, len);
+	/* The last bytes of a frame are its FCS. */
+	if (phy)
+		put32(p + n + len - 4, checksum(body, len - 4) ^ f->bad_fcs);
 	n += len;
 	while (n & 7)
 		p[n++] = 0;
@@ -604,8 +631,7 @@ static int make_beacon(uint8_t *p, unsigned int seq)
 	p[22] = seq << 4;
 	p[23] = seq >> 4;
 	n += sprintf((char *)p + n, "ch%03d", rf_channel());
-	memset(p + n, 0xcc, 4);		/* FCS, not checked by the driver */
-	return n + 4;
+	return n + 4;			/* put_entry() adds the FCS */
 }
 
 static int put_report(uint8_t *p, int n)
@@ -864,6 +890,7 @@ static void *air_thread(void *arg)
 	static uint8_t buf[16384];
 	uint8_t frame[256];
 	unsigned int seq = 0;
+	bool damage = true;
 	char path[256];
 	int fd;
 
@@ -912,8 +939,12 @@ static void *air_thread(void *arg)
 			}
 		}
 		pthread_mutex_unlock(&lock);
-		if (!on)
+		if (!on || (rx_jammed() && !damage))
 			continue;
+		/* The last one before a jam is damaged after it was checked. */
+		if (rx_jammed())
+			memset(buf + 24 + 32 + 24, 0, 24);
+		damage = !rx_jammed();
 		/* The frames reach the host after a possible channel change. */
 		usleep(3000);
 		if (write(fd, buf, n) < 0)
@@ -949,7 +980,8 @@ static void *signal_thread(void *arg)
 			continue;
 		if (sig == SIGUSR2) {
 			pthread_mutex_lock(&lock);
-			if (mode == TX_HANG)
+			if (mode == TX_HANG || mode == RX_JAM ||
+			    mode == RX_JAM_HARD)
 				hang = true;
 			else
 				lose_state();
@@ -1027,6 +1059,9 @@ static void model_write(uint16_t addr, const uint8_t *data, int len)
 		mem[0x673] &= 0x7f;
 	}
 
+	/* The part that moves received frames is started again. */
+	if (addr == 0x100 && !(data[0] & 0x08) && mode == RX_JAM)
+		hang = false;
 	if (addr == 0x05 && (data[0] & 1) && mode != NO_ACTIVE) {
 		powered = true;
 		mem[0x05] &= ~1;

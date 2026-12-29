@@ -637,6 +637,30 @@ group_recover() {
 	/airtool inject mon0 10 12 2 > /dev/null &
 	recovered && result recover-from-stuck-usb PASS || { result recover-from-stuck-usb FAIL; dmesg | tail -5; }
 	unplug
+
+	# The chip sends, but keeps what it receives. That must not take a restart.
+	plug rx-jam
+	monitor_up
+	ok=PASS
+	for n in 1 2 3 4 5; do
+		kill -USR2 $ADAPTER
+		sleep 0.5
+		works || ok=FAIL
+	done
+	echo "jams: $(stat rx_jams), restarts: $(stat restarts), damaged: $(stat rx_corrupt)"
+	[ $ok = PASS ] && [ $(stat rx_jams) = 5 ] && [ $(stat restarts) = 0 ] &&
+		[ $(stat rx_corrupt) = 5 ] &&
+		result free-jammed-reception PASS || { result free-jammed-reception FAIL; dmesg | tail -5; }
+	unplug
+
+	# And here nothing less helps.
+	plug rx-jam-hard
+	monitor_up
+	works || echo "did not work before the jam"
+	kill -USR2 $ADAPTER
+	recovered && dmesg | grep -q 'stopped giving frames' &&
+		result recover-from-jam PASS || { result recover-from-jam FAIL; dmesg | tail -5; }
+	unplug
 }
 
 # Unplug the adapter with frames going both ways.
@@ -842,6 +866,13 @@ connected_registers() {
 }
 
 # A connection with traffic, and then disconnect.
+# Frames to all may come before the station has the key. After that, the chip
+# decrypts everything.
+chip_decrypts() {
+	awk '/^W 0670/ { early = 0; keys = 1 } /^E .* software/ { early = 1 }
+		END { exit !keys || early }' $TRACE
+}
+
 try_connection() {	# name, who decrypts frames for this station
 	pass_if $1-connect wait_connected 400 || return
 	# This is what the simulated firmware says it has picked, and it says so at once.
@@ -857,7 +888,7 @@ try_connection() {	# name, who decrypts frames for this station
 	echo "frames: $(stat tx_frames), refused: $(stat tx_refused), USB errors: $(stat tx_usb_errors), lost reports: $(stat tx_reports_lost)"
 	pass_if $1-counters [ "$(stat tx_refused) $(stat tx_usb_errors) $(stat tx_reports_lost)" = "0 0 0" ]
 	pass_if $1-trace clean_trace
-	! grep -q '^E .* software' $TRACE && [ $(stat signal) -gt 0 ] && [ $(stat calibrations) = 1 ] &&
+	chip_decrypts && [ $(stat signal) -gt 0 ] && [ $(stat calibrations) = 1 ] &&
 		result $1-in-hardware PASS || result $1-in-hardware FAIL
 	wpa disconnect > /dev/null
 	sleep 0.5
@@ -1081,7 +1112,7 @@ use_network() {	# settings for wpa_supplicant, milliseconds of full load
 	sta iw dev wlan0 station dump | grep -E 'tx (packets|retries|failed)|rx packets'
 	sta iw dev wlan0 link | grep -E 'signal|bitrate'
 	if [ -d /sys/kernel/debug/ieee80211/$PHY/gjallar ]; then
-		echo "stopped endpoints: $(stat usb_resets), restarts: $(stat restarts), USB errors: $(stat tx_usb_errors) and $(stat rx_usb_errors)"
+		echo "stopped endpoints: $(stat usb_resets), restarts: $(stat restarts), USB errors: $(stat tx_usb_errors) and $(stat rx_usb_errors), jams: $(stat rx_jams)"
 		pass_if no-restart-under-load [ $(stat restarts) = 0 ]
 	fi
 	sta iw dev wlan0 scan > /tmp/scan && echo "search: $(grep -c '^BSS ' /tmp/scan) access points"
@@ -1093,6 +1124,9 @@ use_network() {	# settings for wpa_supplicant, milliseconds of full load
 	[ $(field "$(cat /tmp/out)" beacons) -gt 10 ] && result monitor-hears PASS || result monitor-hears FAIL
 	sta ip link set mon0 down; sta iw dev mon0 del
 	pass_if never-disconnected [ $(grep -c CTRL-EVENT-DISCONNECTED /tmp/wpa.log) = 0 ]
+	# Why, without the names and addresses of a real network
+	grep -oE 'CTRL-EVENT-(BEACON-LOSS|DISCONNECTED)|reason=[0-9]*( locally_generated=1)?|authentication with .* timed out' /tmp/wpa.log |
+		sed -E 's/([0-9a-f]{2}:){5}[0-9a-f]{2}/it/' | head -20
 	supplicant_stop
 }
 
@@ -1370,7 +1404,9 @@ group_shared() {
 	supplicant "$STA_WPA2"
 	sleep 8
 	echo "supplicant: $(wpa status | grep wpa_state) $(grep -c 'busy' /tmp/wpa.log) times busy"
-	[ "$(wpa status | grep -c COMPLETED)" = 0 ] && on_channel 36 &&
+	# A search on the other interface visits its channel now and then.
+	on_channel 36 || { sleep 0.5; on_channel 36; } &&
+		[ "$(wpa status | grep -c COMPLETED)" = 0 ] &&
 		result monitor-keeps-channel PASS || result monitor-keeps-channel FAIL
 	sta ip link set mon0 down
 	pass_if connects-afterwards eval 'wait_connected 400 && radio_on 6 && reachable'

@@ -66,12 +66,14 @@
 #define REG_CR				0x0100
 #define   CR_RUNNING			0xff	/* all DMA and MAC blocks */
 #define   CR_TX_DMA			(BIT(0) | BIT(2))
+#define   CR_RX_DMA			BIT(3)
 #define   CR_POWERED_OFF		0xea
-#define   CR_PORT_STATE			GENMASK(17, 16)
-#define   CR_PORT_CONNECTED		2
 #define REG_CR_1			0x0101
 #define   CR_1_STORE_PAGE		BIT(0)
 #define   CR_1_CIPHERS			BIT(1)
+#define REG_CR_2			0x0102
+#define   CR_2_PORT_STATE		GENMASK(1, 0)
+#define   CR_2_PORT_CONNECTED		2
 #define REG_TXDMA_PQ_MAP		0x010c
 #define   PQ_MAP_RX_ARBITER		BIT(0)
 #define   PQ_MAP_RX_AGGREGATE		BIT(2)
@@ -115,6 +117,9 @@
 #define REG_H2C_READ_ADDR		0x024c
 #define REG_H2C_INFO			0x0254
 #define REG_RX_AGGREGATION		0x0280
+#define REG_RX_WAITING			0x0284
+#define   RX_WAITING_IDLE		BIT(17)	/* nothing is being moved */
+#define   RX_WAITING_FRAMES		GENMASK(31, 24)
 #define REG_RXDMA_MODE			0x0290
 #define REG_FWHW_TXQ_CTRL_2		0x0422
 #define REG_BCNQ_BOUNDARY		0x0424

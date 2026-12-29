@@ -173,6 +173,14 @@ static void stop(int number)
 	stopped = 1;
 }
 
+/* The FCS comes right after the number, and may look like more digits. */
+static int three_digits(const uint8_t *p)
+{
+	char text[4] = { p[0], p[1], p[2], 0 };
+
+	return atoi(text);
+}
+
 static int capture(int fd, int ms)
 {
 	int right = 0, wrong = 0, control = 0, damaged = 0, bad = 0, gaps = 0;
@@ -212,7 +220,7 @@ static int capture(int fd, int ms)
 			bad++;
 			continue;
 		}
-		sent = atoi((char *)buf + hdr + 40);
+		sent = three_digits(buf + hdr + 40);
 		reported = channel_of(r.freq);
 		/* The beacon has the center of a 20, 40 or 80 MHz channel. */
 		if (abs(sent - reported) <= (sent > 14 ? 6 : 2) &&
