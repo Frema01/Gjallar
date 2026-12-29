@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: GPL-2.0-only
+name: test
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  # The module itself needs newer kernel headers than the runners have.
+  portable:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: make test
+      - run: make fuzz FUZZ_SECONDS=20

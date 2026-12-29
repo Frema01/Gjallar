@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: GPL-2.0-only
+obj-m := gjallar.o
+gjallar-y := gj_usb.o gj_chip.o gj_fwload.o gj_mac.o gj_phy.o \
+	gj_data.o gj_link.o gj_track.o gj_wifi.o \
+	gj_chan.o gj_efuse.o gj_fw.o gj_gain.o gj_heat.o gj_power.o gj_ra.o \
+	gj_rate.o gj_rx.o gj_tx.o \
+	gj_tables.o gj_tables_8822b.o
