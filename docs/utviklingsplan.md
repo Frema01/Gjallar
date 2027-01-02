@@ -1,6 +1,6 @@
 # Gjallar: arkitektur, test og utviklingsplan
 
-Bygger på [forundersøkelsen](forundersokelse.md). Monitor mode, injeksjon og vanlig Wi-Fi er skrevet og testet mot et simulert adapter. På et ekte adapter er bare lytting i monitor mode prøvd.
+Bygger på [forundersøkelsen](forundersokelse.md). Monitor mode, injeksjon og vanlig Wi-Fi er skrevet og testet mot et simulert adapter. På et ekte adapter er monitor mode, injeksjon og tilkobling med passord prøvd, men ikke hastighet.
 
 ## 1. Mål for versjon 1
 
@@ -207,6 +207,24 @@ Vi sendte prøveforespørsler til eget nett, 20 med hver hastighet, og lyttet et
 
 - Noen få pakker ble vist med 0 dBm. Brikken svarer av og til `0xff`, som betyr at styrken ikke ble målt. Slike pakker leveres nå uten signalstyrke, og teller ikke med når driveren følger signalet fra ruteren.
 
+### På en Raspberry Pi 5
+
+2. januar 2027, samme adapter i USB 2, Linux 6.18. Første gang uten virtuell maskin. Driverne ble målt annenhver gang med `tests/radio/run.sh`, og utskriftene ligger i [malinger/pi5-usb2](malinger/pi5-usb2).
+
+| | rtw88 | Gjallar |
+|---|---|---|
+| Døv etter et kanalbytte | 3 av 48 | 0 av 48 |
+| Beacons merket med feil kanal | 72 av 950 | 0 av 1 035 |
+| Kanalbytte på 2,4 GHz, median / p99 | 85,5 / 101,6 ms | 13,1 / 13,6 ms |
+| Kanalbytte på 5 GHz, median / p99 | 84,0 / 100,1 ms | 12,7 / 13,5 ms |
+| Bytte mellom båndene, median / p99 | 84,0 / 99,8 ms | 18,7 / 19,8 ms |
+
+- Kravet på 5 ms er ikke nådd. Selve byttet tar 4,5 ms. Er sendeeffekten ulik på de to kanalene, skrives den på nytt for alle hastigheter, og det tar 8 ms til.
+- Begge drivere godtok alle de 38 tillatte kanalene og hørte omtrent like mye. På 18 av dem var det nesten ingen trafikk, så der er ikke mottaket bekreftet.
+- Fire minutter hopping over alle kanalene ga ingen låsinger, omstarter eller USB-feil. Lengre drift er ikke prøvd.
+- Et sterkt nett på kanal 36 høres svakt på kanal 52, også med rtw88 og uten kanalbytte. Det ser ut som feil merking, men er det ikke.
+- Gjallar sendte med hastigheten vi ba om. Med rtw88 kom alle ACK-ene med 1 Mbit/s på 2,4 GHz og 6 Mbit/s på 5 GHz.
+
 ### USB 3 på ekte adapter
 
 29. desember 2026, samme adapter og engangs-VM, 5000 Mbit/s.
@@ -276,13 +294,15 @@ Alt er prøvd mot det samme simulerte adapteret på Kali-kjernen.
 
 - Gjallar forkaster pakker som kommer akkurat under et kanalbytte og ikke kan plasseres sikkert. De telles. I samme test rakk Gjallar 54 kanalbytter og rtw88 30.
 - Den manglende biten for USB 3 gjaldt også Gjallar og er rettet. På ekte adapter gjorde den ingen forskjell for låsingen i USB 3.
-- CPU-bruken var omtrent lik ved nedlasting: samlet 3 % lavere med Gjallar i tre parvise runder på 12 MB, men 9 % høyere i én runde på 24 MB. Forskjellen er mindre enn variasjonen mellom rundene. Simuleringen bruker også CPU selv, så dette må måles på en Pi 5.
+- CPU-bruken var omtrent lik ved nedlasting: samlet 3 % lavere med Gjallar i tre parvise runder på 12 MB, men 9 % høyere i én runde på 24 MB. Forskjellen er mindre enn variasjonen mellom rundene. Simuleringen bruker også CPU selv, så dette må måles på en vanlig maskin.
 - På vanlige kjerner svarer kjernen selv «opptatt» på et kanalbytte mens `wlan0` er oppe. Det kan ikke en driver endre. Monitor-grensesnittet beholder likevel kanalen det har.
 
 ### Uavklart
 
 - Testen med 40 raske til- og frakoblinger (`replug`) stoppet helt én gang 24. desember 2026. Den har ikke stoppet igjen på omtrent 1 400 nye frakoblinger. Årsaken er ukjent, og den kan ligge i driveren, i det simulerte adapteret eller i den virtuelle maskinen. Hvis en test henger, skriver den nå ut hva alle programmene venter på.
 - En WPA3-tilkobling mot den simulerte ruteren falt ut én gang 29. desember 2026, og kom tilbake av seg selv. Maskinen var tregere enn vanlig da. Det har ikke skjedd igjen på over 20 nye tilkoblinger under samme belastning. Årsaken er ukjent. Skjer det igjen, skriver testen nå ut loggene fra begge sider.
+- På kanal 11 mangler ACK-en på omtrent halvparten av HT-pakkene med kort pause mellom symbolene (71 av 150 kom), men ruteren svarer på dem. Med lang pause kom alle 150. Det er bare prøvd mot én ruter.
+- Under hopping på en Pi 5 ble én beacon fra kanal 100 merket med kanal 44. Ikke forklart.
 
 ### Må kontrolleres på ekte adapter
 
@@ -326,7 +346,7 @@ Alt er prøvd mot det samme simulerte adapteret på Kali-kjernen.
 | **M1** | U2 på ekte adapter: lese brikkeversjon og radiovariant | Driveren kan lastes, leses fra og fjernes trygt. **Ferdig i engangs-VM.** |
 | **M2** | Laste firmware og starte brikken | Oppstarten samsvarer med USB-loggen fra rtw88. **Virker i engangs-VM**, loggen er bare sammenlignet mot simulert adapter. |
 | **M3** | Fangst i monitor mode | Wireshark viser riktige pakker på begge bånd. **Fangst virker i engangs-VM**, Wireshark er ikke prøvd. |
-| **M4** | Raske kanalbytter og riktig kanalmerking | Kravet på 5 ms er målt. **Merkingen er riktig i engangs-VM**, tiden må måles på en vanlig maskin. |
+| **M4** | Raske kanalbytter og riktig kanalmerking | Kravet på 5 ms er målt. **Merkingen er riktig.** Tiden er 13 ms på en Pi 5, og må ned. |
 | **M5** | Injeksjon og sendebekreftelse | En uavhengig mottaker bekrefter hastighet og sekvensnummer |
 | **Stopp 2** | Er Gjallar bedre enn devourer og minst like god som rtw88 og 88x2bu? | Målingene er gjennomgått |
 | **M6** | Vanlig Wi-Fi med WPA2 og WPA3 | Hastighet og CPU oppfyller kravene. **Tilkobling virker i engangs-VM**, hastighet er ikke målt. |
@@ -351,6 +371,7 @@ Alt er prøvd mot det samme simulerte adapteret på Kali-kjernen.
 | `make sparse` | Statisk kontroll av kjernemodulen |
 | `make tables RTW88_TABLE=...` | Lager radiotabellene på nytt og sammenligner dem med kilden |
 | `make vmtest` | Driveren mot simulert adapter i engangs-VM-er |
+| `tests/radio/run.sh` | Monitor mode med ekte adapter på en vanlig maskin, mot rtw88. Laster driveren i kjernen. |
 
 `make` krever kjernehoder for kjerne 6.18 eller nyere. `make vmtest` krever også QEMU for maskinens egen arkitektur, `busybox`, `cpio`, `iw`, `hostapd`, `wpasupplicant`, `wireless-regdb`, firmware for RTL8822B (`firmware-realtek` eller `linux-firmware`) og en kjerne med kprobes. Ingenting lastes i kjernen på maskinen. Testene er kjørt på arm64. Støtten for x86_64 er skrevet, men ikke prøvd.
 

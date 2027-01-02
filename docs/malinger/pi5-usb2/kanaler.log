@@ -1,0 +1,277 @@
+# tests/radio/run.sh channels 2
+round 1
+rtw88_8822bu channel 2412 beacons=0 data=0 bad=0
+rtw88_8822bu channel 2417 beacons=21 data=4 bad=0
+rtw88_8822bu channel 2422 beacons=18 data=3 bad=0
+rtw88_8822bu channel 2427 beacons=36 data=7 bad=0
+rtw88_8822bu channel 2432 beacons=18 data=5 bad=0
+rtw88_8822bu channel 2437 beacons=31 data=13 bad=0
+rtw88_8822bu channel 2442 beacons=16 data=7 bad=0
+rtw88_8822bu channel 2447 beacons=11 data=8 bad=0
+rtw88_8822bu channel 2452 beacons=10 data=3 bad=0
+rtw88_8822bu channel 2457 beacons=29 data=8 bad=0
+rtw88_8822bu channel 2462 beacons=60 data=16 bad=0
+rtw88_8822bu channel 2467 beacons=21 data=4 bad=0
+rtw88_8822bu channel 2472 beacons=18 data=5 bad=0
+rtw88_8822bu channel 5180 beacons=34 data=12 bad=0
+rtw88_8822bu channel 5200 beacons=0 data=0 bad=0
+rtw88_8822bu channel 5220 beacons=0 data=0 bad=0
+rtw88_8822bu channel 5240 beacons=20 data=10 bad=0
+rtw88_8822bu channel 5260 beacons=50 data=11 bad=0
+rtw88_8822bu channel 5280 beacons=0 data=0 bad=0
+rtw88_8822bu channel 5300 beacons=0 data=0 bad=0
+rtw88_8822bu channel 5320 beacons=118 data=12 bad=0
+rtw88_8822bu channel 5500 beacons=23 data=7 bad=0
+rtw88_8822bu channel 5520 beacons=0 data=0 bad=0
+rtw88_8822bu channel 5540 beacons=0 data=0 bad=0
+rtw88_8822bu channel 5560 beacons=22 data=2 bad=0
+rtw88_8822bu channel 5580 beacons=31 data=0 bad=0
+rtw88_8822bu channel 5600 beacons=0 data=0 bad=0
+rtw88_8822bu channel 5620 beacons=0 data=0 bad=0
+rtw88_8822bu channel 5640 beacons=0 data=0 bad=0
+rtw88_8822bu channel 5660 beacons=0 data=0 bad=0
+rtw88_8822bu channel 5680 beacons=0 data=0 bad=0
+rtw88_8822bu channel 5700 beacons=0 data=0 bad=0
+rtw88_8822bu channel 5720 beacons=0 data=0 bad=0
+rtw88_8822bu channel 5745 beacons=0 data=0 bad=0
+rtw88_8822bu channel 5765 beacons=0 data=0 bad=0
+rtw88_8822bu channel 5785 beacons=0 data=0 bad=0
+rtw88_8822bu channel 5805 beacons=0 data=0 bad=0
+rtw88_8822bu channel 5825 beacons=0 data=0 bad=0
+rtw88_8822bu channel 2462_HT40- beacons=42 data=13 bad=0
+rtw88_8822bu channel 5180_HT40+ beacons=32 data=69 bad=0
+rtw88_8822bu channel 5180_80MHz beacons=29 data=61 bad=0
+rtw88_8822bu channel 5260_80MHz beacons=34 data=9 bad=0
+rtw88_8822bu channel 5500_80MHz beacons=16 data=2 bad=0
+rtw88_8822bu channel 5580_80MHz beacons=32 data=8 bad=0
+rtw88_8822bu channel 5660_80MHz beacons=0 data=0 bad=0
+rtw88_8822bu channel 5745_80MHz beacons=0 data=0 bad=0
+gjallar channel 2412 beacons=35 data=9 bad=0
+gjallar channel 2417 beacons=27 data=3 bad=0
+gjallar channel 2422 beacons=17 data=5 bad=0
+gjallar channel 2427 beacons=30 data=7 bad=0
+gjallar channel 2432 beacons=14 data=2 bad=0
+gjallar channel 2437 beacons=29 data=7 bad=0
+gjallar channel 2442 beacons=16 data=4 bad=0
+gjallar channel 2447 beacons=14 data=3 bad=0
+gjallar channel 2452 beacons=8 data=5 bad=0
+gjallar channel 2457 beacons=20 data=5 bad=0
+gjallar channel 2462 beacons=44 data=10 bad=0
+gjallar channel 2467 beacons=18 data=5 bad=0
+gjallar channel 2472 beacons=14 data=2 bad=0
+gjallar channel 5180 beacons=26 data=12 bad=0
+gjallar channel 5200 beacons=0 data=0 bad=0
+gjallar channel 5220 beacons=0 data=0 bad=0
+gjallar channel 5240 beacons=21 data=5 bad=0
+gjallar channel 5260 beacons=46 data=11 bad=0
+gjallar channel 5280 beacons=0 data=1 bad=0
+gjallar channel 5300 beacons=0 data=0 bad=0
+gjallar channel 5320 beacons=110 data=22 bad=0
+gjallar channel 5500 beacons=29 data=3 bad=0
+gjallar channel 5520 beacons=0 data=0 bad=0
+gjallar channel 5540 beacons=0 data=0 bad=0
+gjallar channel 5560 beacons=22 data=0 bad=0
+gjallar channel 5580 beacons=31 data=3 bad=0
+gjallar channel 5600 beacons=0 data=0 bad=0
+gjallar channel 5620 beacons=0 data=0 bad=0
+gjallar channel 5640 beacons=0 data=0 bad=0
+gjallar channel 5660 beacons=0 data=0 bad=0
+gjallar channel 5680 beacons=0 data=0 bad=0
+gjallar channel 5700 beacons=0 data=0 bad=0
+gjallar channel 5720 beacons=0 data=0 bad=0
+gjallar channel 5745 beacons=0 data=0 bad=0
+gjallar channel 5765 beacons=0 data=0 bad=0
+gjallar channel 5785 beacons=0 data=0 bad=0
+gjallar channel 5805 beacons=0 data=0 bad=0
+gjallar channel 5825 beacons=0 data=0 bad=0
+gjallar channel 2462_HT40- beacons=22 data=8 bad=0
+gjallar channel 5180_HT40+ beacons=32 data=21 bad=0
+gjallar channel 5180_80MHz beacons=24 data=24 bad=0
+gjallar channel 5260_80MHz beacons=32 data=5 bad=0
+gjallar channel 5500_80MHz beacons=18 data=3 bad=0
+gjallar channel 5580_80MHz beacons=31 data=5 bad=0
+gjallar channel 5660_80MHz beacons=0 data=0 bad=0
+gjallar channel 5745_80MHz beacons=0 data=0 bad=0
+round 2
+gjallar channel 2412 beacons=24 data=15 bad=0
+gjallar channel 2417 beacons=17 data=12 bad=0
+gjallar channel 2422 beacons=18 data=9 bad=0
+gjallar channel 2427 beacons=24 data=7 bad=0
+gjallar channel 2432 beacons=8 data=3 bad=0
+gjallar channel 2437 beacons=30 data=5 bad=0
+gjallar channel 2442 beacons=19 data=14 bad=0
+gjallar channel 2447 beacons=5 data=2 bad=0
+gjallar channel 2452 beacons=9 data=2 bad=0
+gjallar channel 2457 beacons=22 data=6 bad=0
+gjallar channel 2462 beacons=47 data=13 bad=0
+gjallar channel 2467 beacons=20 data=3 bad=0
+gjallar channel 2472 beacons=17 data=2 bad=0
+gjallar channel 5180 beacons=28 data=22 bad=0
+gjallar channel 5200 beacons=0 data=2 bad=0
+gjallar channel 5220 beacons=0 data=0 bad=0
+gjallar channel 5240 beacons=22 data=19 bad=0
+gjallar channel 5260 beacons=47 data=11 bad=0
+gjallar channel 5280 beacons=0 data=0 bad=0
+gjallar channel 5300 beacons=0 data=0 bad=0
+gjallar channel 5320 beacons=111 data=15 bad=0
+gjallar channel 5500 beacons=24 data=7 bad=0
+gjallar channel 5520 beacons=0 data=0 bad=0
+gjallar channel 5540 beacons=0 data=0 bad=0
+gjallar channel 5560 beacons=22 data=4 bad=0
+gjallar channel 5580 beacons=33 data=2 bad=0
+gjallar channel 5600 beacons=0 data=0 bad=0
+gjallar channel 5620 beacons=0 data=0 bad=0
+gjallar channel 5640 beacons=0 data=0 bad=0
+gjallar channel 5660 beacons=0 data=0 bad=0
+gjallar channel 5680 beacons=0 data=0 bad=0
+gjallar channel 5700 beacons=0 data=0 bad=0
+gjallar channel 5720 beacons=0 data=0 bad=0
+gjallar channel 5745 beacons=0 data=0 bad=0
+gjallar channel 5765 beacons=0 data=0 bad=0
+gjallar channel 5785 beacons=0 data=0 bad=0
+gjallar channel 5805 beacons=0 data=0 bad=0
+gjallar channel 5825 beacons=0 data=0 bad=0
+gjallar channel 2462_HT40- beacons=45 data=10 bad=0
+gjallar channel 5180_HT40+ beacons=29 data=29 bad=0
+gjallar channel 5180_80MHz beacons=26 data=23 bad=0
+gjallar channel 5260_80MHz beacons=40 data=51 bad=0
+gjallar channel 5500_80MHz beacons=12 data=7 bad=0
+gjallar channel 5580_80MHz beacons=30 data=7 bad=0
+gjallar channel 5660_80MHz beacons=0 data=0 bad=0
+gjallar channel 5745_80MHz beacons=0 data=0 bad=0
+rtw88_8822bu channel 2412 beacons=0 data=0 bad=0
+rtw88_8822bu channel 2417 beacons=0 data=0 bad=0
+rtw88_8822bu channel 2422 beacons=19 data=16 bad=0
+rtw88_8822bu channel 2427 beacons=20 data=8 bad=0
+rtw88_8822bu channel 2432 beacons=12 data=2 bad=0
+rtw88_8822bu channel 2437 beacons=27 data=8 bad=0
+rtw88_8822bu channel 2442 beacons=12 data=4 bad=0
+rtw88_8822bu channel 2447 beacons=0 data=0 bad=0
+rtw88_8822bu channel 2452 beacons=17 data=5 bad=0
+rtw88_8822bu channel 2457 beacons=17 data=3 bad=0
+rtw88_8822bu channel 2462 beacons=56 data=22 bad=0
+rtw88_8822bu channel 2467 beacons=21 data=3 bad=0
+rtw88_8822bu channel 2472 beacons=19 data=7 bad=0
+rtw88_8822bu channel 5180 beacons=32 data=19 bad=0
+rtw88_8822bu channel 5200 beacons=0 data=1 bad=0
+rtw88_8822bu channel 5220 beacons=0 data=0 bad=0
+rtw88_8822bu channel 5240 beacons=22 data=15 bad=0
+rtw88_8822bu channel 5260 beacons=50 data=11 bad=0
+rtw88_8822bu channel 5280 beacons=0 data=1 bad=0
+rtw88_8822bu channel 5300 beacons=0 data=0 bad=0
+rtw88_8822bu channel 5320 beacons=111 data=13 bad=0
+rtw88_8822bu channel 5500 beacons=27 data=8 bad=0
+rtw88_8822bu channel 5520 beacons=0 data=0 bad=0
+rtw88_8822bu channel 5540 beacons=0 data=0 bad=0
+rtw88_8822bu channel 5560 beacons=21 data=4 bad=0
+rtw88_8822bu channel 5580 beacons=32 data=4 bad=0
+rtw88_8822bu channel 5600 beacons=0 data=0 bad=0
+rtw88_8822bu channel 5620 beacons=0 data=0 bad=0
+rtw88_8822bu channel 5640 beacons=0 data=0 bad=0
+rtw88_8822bu channel 5660 beacons=0 data=0 bad=0
+rtw88_8822bu channel 5680 beacons=0 data=0 bad=0
+rtw88_8822bu channel 5700 beacons=0 data=0 bad=0
+rtw88_8822bu channel 5720 beacons=0 data=0 bad=0
+rtw88_8822bu channel 5745 beacons=0 data=0 bad=0
+rtw88_8822bu channel 5765 beacons=0 data=0 bad=0
+rtw88_8822bu channel 5785 beacons=0 data=0 bad=0
+rtw88_8822bu channel 5805 beacons=0 data=0 bad=0
+rtw88_8822bu channel 5825 beacons=0 data=0 bad=0
+rtw88_8822bu channel 2462_HT40- beacons=47 data=17 bad=0
+rtw88_8822bu channel 5180_HT40+ beacons=30 data=21 bad=0
+rtw88_8822bu channel 5180_80MHz beacons=27 data=33 bad=0
+rtw88_8822bu channel 5260_80MHz beacons=36 data=14 bad=0
+rtw88_8822bu channel 5500_80MHz beacons=18 data=4 bad=0
+rtw88_8822bu channel 5580_80MHz beacons=31 data=4 bad=0
+rtw88_8822bu channel 5660_80MHz beacons=0 data=0 bad=0
+rtw88_8822bu channel 5745_80MHz beacons=0 data=0 bad=0
+# tests/radio/run.sh hop 3
+304 changes jams=0 restarts=0 usb=0 frames=4224 slowest=32167us
+608 changes jams=0 restarts=0 usb=0 frames=7798 slowest=32167us
+gjallar labels beacons: right=2351 wrong=43, 874 changes
+# tests/radio/run.sh hop 1
+304 changes jams=0 restarts=0 usb=0 frames=3697 slowest=32175us
+gjallar odd 1 sent on 100, label 44
+gjallar odd 14 sent on 36, label 52
+gjallar labels beacons: right=826 wrong=15, 304 changes
+# staying on one channel, and then only long jumps
+gjallar staying on 2: beacons: right=42 wrong=0
+gjallar staying on 5: beacons: right=52 wrong=0
+gjallar staying on 7: beacons: right=49 wrong=0
+gjallar staying on 10: beacons: right=44 wrong=0
+gjallar staying on 12: beacons: right=47 wrong=0
+gjallar far jumps: sent on 36, label 52, -74 dBm
+gjallar far jumps: sent on 36, label 52, -76 dBm
+gjallar far jumps: sent on 36, label 52, -75 dBm
+gjallar far jumps: sent on 36, label 52, -76 dBm
+gjallar far jumps: sent on 36, label 52, -74 dBm
+gjallar far jumps: sent on 36, label 52, -76 dBm
+gjallar far jumps: sent on 36, label 52, -76 dBm
+gjallar far jumps: sent on 36, label 52, -76 dBm
+gjallar far jumps: sent on 36, label 52, -74 dBm
+gjallar far jumps: sent on 36, label 52, -75 dBm
+gjallar far jumps: beacons: right=469 wrong=10
+rtw88_8822bu staying on 2: beacons: right=36 wrong=0
+rtw88_8822bu staying on 5: beacons: right=51 wrong=0
+rtw88_8822bu staying on 7: beacons: right=36 wrong=0
+rtw88_8822bu staying on 10: beacons: right=29 wrong=0
+rtw88_8822bu staying on 12: beacons: right=45 wrong=0
+rtw88_8822bu far jumps: sent on 36, label 1, -30 dBm
+rtw88_8822bu far jumps: sent on 1, label 6, -70 dBm
+rtw88_8822bu far jumps: sent on 1, label 11, -68 dBm
+rtw88_8822bu far jumps: sent on 11, label 1, -32 dBm
+rtw88_8822bu far jumps: sent on 6, label 1, -65 dBm
+rtw88_8822bu far jumps: sent on 2, label 7, -35 dBm
+rtw88_8822bu far jumps: sent on 2, label 9, -33 dBm
+rtw88_8822bu far jumps: sent on 36, label 1, -81 dBm
+rtw88_8822bu far jumps: sent on 6, label 1, -59 dBm
+rtw88_8822bu far jumps: sent on 11, label 1, -54 dBm
+rtw88_8822bu far jumps: sent on 2, label 8, -35 dBm
+rtw88_8822bu far jumps: sent on 1, label 13, -64 dBm
+rtw88_8822bu far jumps: sent on 2, label 12, -35 dBm
+rtw88_8822bu far jumps: sent on 2, label 9, -33 dBm
+rtw88_8822bu far jumps: sent on 6, label 1, -60 dBm
+rtw88_8822bu far jumps: sent on 1, label 11, -69 dBm
+rtw88_8822bu far jumps: sent on 2, label 8, -34 dBm
+rtw88_8822bu far jumps: sent on 2, label 12, -32 dBm
+rtw88_8822bu far jumps: sent on 11, label 1, -54 dBm
+rtw88_8822bu far jumps: sent on 64, label 1, -56 dBm
+rtw88_8822bu far jumps: sent on 64, label 1, -57 dBm
+rtw88_8822bu far jumps: sent on 64, label 1, -43 dBm
+rtw88_8822bu far jumps: sent on 64, label 1, -44 dBm
+rtw88_8822bu far jumps: sent on 64, label 1, -77 dBm
+rtw88_8822bu far jumps: sent on 64, label 1, -78 dBm
+rtw88_8822bu far jumps: sent on 2, label 9, -35 dBm
+rtw88_8822bu far jumps: sent on 6, label 1, -61 dBm
+rtw88_8822bu far jumps: sent on 2, label 8, -33 dBm
+rtw88_8822bu far jumps: sent on 1, label 13, -65 dBm
+rtw88_8822bu far jumps: sent on 1, label 13, -68 dBm
+rtw88_8822bu far jumps: sent on 11, label 1, -37 dBm
+rtw88_8822bu far jumps: sent on 1, label 12, -68 dBm
+rtw88_8822bu far jumps: sent on 2, label 9, -33 dBm
+rtw88_8822bu far jumps: beacons: right=377 wrong=33
+# from one channel to another, and staying there: who is heard from channel 36?
+gjallar 13->52: beacons: right=36 wrong=2 | from 36: 2, mean -74 dBm
+gjallar 48->52: beacons: right=36 wrong=0
+gjallar 36->52: beacons: right=33 wrong=0
+gjallar 100->52: beacons: right=35 wrong=1 | from 36: 1, mean -72 dBm
+gjallar 1->52: beacons: right=39 wrong=1 | from 36: 1, mean -75 dBm
+gjallar 36->40: beacons: right=0 wrong=0
+gjallar 36->44: beacons: right=0 wrong=0
+gjallar 36->48: beacons: right=25 wrong=0
+gjallar 36->56: beacons: right=0 wrong=0
+gjallar 36->60: beacons: right=0 wrong=0
+gjallar 36->64: beacons: right=139 wrong=0
+     61 -71dBm signal      59 -70dBm signal      48 -32dBm signal <- gjallar, beacons on 36
+rtw88_8822bu 13->52: beacons: right=45 wrong=5 | from 36: 5, mean -74 dBm
+rtw88_8822bu 48->52: beacons: right=44 wrong=6 | from 36: 6, mean -75 dBm
+rtw88_8822bu 36->52: beacons: right=45 wrong=11 | from 36: 11, mean -74 dBm
+rtw88_8822bu 100->52: beacons: right=47 wrong=9 | from 36: 9, mean -75 dBm
+rtw88_8822bu 1->52: beacons: right=47 wrong=9 | from 36: 9, mean -74 dBm
+rtw88_8822bu 36->40: beacons: right=0 wrong=0
+rtw88_8822bu 36->44: beacons: right=0 wrong=0
+rtw88_8822bu 36->48: beacons: right=25 wrong=0
+rtw88_8822bu 36->56: beacons: right=0 wrong=0
+rtw88_8822bu 36->60: beacons: right=0 wrong=0
+rtw88_8822bu 36->64: beacons: right=134 wrong=0
+     76 -32dBm signal      74 -68dBm signal      48 -69dBm signal <- rtw88_8822bu, beacons on 36

@@ -1,0 +1,48 @@
+# 20 probe requests with each rate. ht is HT with a short guard interval, hl with a long one
+gjallar 2462 rate 2: country NO, asked for rate 2: sent=20 reported=20 acked=20 retries=2 answers=90, heard 20 ACKs 20x1.0
+gjallar 2462 rate 12: country NO, asked for rate 12: sent=20 reported=20 acked=20 retries=3 answers=92, heard 20 ACKs 20x6.0
+gjallar 2462 rate 108: country NO, asked for rate 108: sent=20 reported=20 acked=19 retries=6 answers=92, heard 19 ACKs 19x24.0
+gjallar 2462 rate ht0: country NO, asked for rate ht0: sent=20 reported=20 acked=5 retries=51 answers=82, heard 5 ACKs 5x6.0
+gjallar 2462 rate ht7: country NO, asked for rate ht7: sent=20 reported=20 acked=19 retries=15 answers=92, heard 19 ACKs 19x24.0
+gjallar 5180 rate 12: country NO, asked for rate 12: sent=20 reported=20 acked=20 retries=0 answers=100, heard 20 ACKs 20x6.0
+gjallar 5180 rate 108: country NO, asked for rate 108: sent=20 reported=20 acked=20 retries=0 answers=100, heard 20 ACKs 20x24.0
+gjallar 5180 rate ht0: country NO, asked for rate ht0: sent=20 reported=20 acked=20 retries=0 answers=100, heard 20 ACKs 20x6.0
+gjallar 5180 rate ht7: country NO, asked for rate ht7: sent=20 reported=20 acked=20 retries=0 answers=99, heard 20 ACKs 20x24.0
+rtw88_8822bu 2462 rate 2: country NO, asked for rate 2: sent=20 reported=20 acked=20 retries=0 answers=88, heard 20 ACKs 20x1.0
+rtw88_8822bu 2462 rate 12: country NO, asked for rate 12: sent=20 reported=20 acked=20 retries=0 answers=89, heard 20 ACKs 20x1.0
+rtw88_8822bu 2462 rate 108: country NO, asked for rate 108: sent=20 reported=18 acked=18 retries=0 answers=88, heard 18 ACKs 18x1.0
+rtw88_8822bu 2462 rate ht0: country NO, asked for rate ht0: sent=20 reported=21 acked=21 retries=0 answers=101, heard 21 ACKs 21x1.0
+rtw88_8822bu 2462 rate ht7: country NO, asked for rate ht7: sent=20 reported=16 acked=16 retries=0 answers=72, heard 16 ACKs 16x1.0
+rtw88_8822bu 5180 rate 12: country NO, asked for rate 12: sent=20 reported=20 acked=20 retries=0 answers=100, heard 20 ACKs 20x6.0
+rtw88_8822bu 5180 rate 108: country NO, asked for rate 108: sent=20 reported=20 acked=20 retries=0 answers=99, heard 20 ACKs 20x6.0
+rtw88_8822bu 5180 rate ht0: country NO, asked for rate ht0: sent=20 reported=20 acked=20 retries=0 answers=98, heard 20 ACKs 20x6.0
+rtw88_8822bu 5180 rate ht7: country NO, asked for rate ht7: sent=20 reported=20 acked=20 retries=0 answers=97, heard 20 ACKs 20x6.0
+gjallar 2462 rate 2: country NO, asked for rate 2: sent=20 reported=20 acked=20 retries=0 answers=94, heard 20 ACKs 20x1.0
+gjallar 2462 rate 12: country NO, asked for rate 12: sent=20 reported=20 acked=20 retries=3 answers=90, heard 20 ACKs 20x6.0
+gjallar 2462 rate 108: country NO, asked for rate 108: sent=20 reported=20 acked=20 retries=0 answers=91, heard 20 ACKs 20x24.0
+gjallar 2462 rate ht0: country NO, asked for rate ht0: sent=20 reported=20 acked=4 retries=51 answers=89, heard 4 ACKs 4x6.0
+gjallar 2462 rate ht7: country NO, asked for rate ht7: sent=20 reported=20 acked=19 retries=7 answers=90, heard 19 ACKs 3x6.0 16x24.0
+gjallar 5180 rate 12: country NO, asked for rate 12: sent=20 reported=20 acked=20 retries=0 answers=100, heard 20 ACKs 20x6.0
+gjallar 5180 rate 108: country NO, asked for rate 108: sent=20 reported=20 acked=20 retries=0 answers=99, heard 20 ACKs 20x24.0
+gjallar 5180 rate ht0: country NO, asked for rate ht0: sent=20 reported=20 acked=20 retries=0 answers=99, heard 20 ACKs 20x6.0
+gjallar 5180 rate ht7: country NO, asked for rate ht7: sent=20 reported=20 acked=20 retries=0 answers=94, heard 20 ACKs 20x24.0
+# channel 11, 30 with each rate, Gjallar
+ht0: reported=30 acked=11 retries=60 answers=136, heard 11 ACKs 11x6.0
+12: reported=30 acked=29 retries=6 answers=133, heard 29 ACKs 29x6.0
+ht1: reported=30 acked=12 retries=56 answers=135, heard 12 ACKs 5x6.0 7x12.0
+ht0: reported=30 acked=14 retries=57 answers=118, heard 14 ACKs 14x6.0
+ht2: reported=30 acked=10 retries=69 answers=116, heard 10 ACKs 1x6.0 9x12.0
+ht3: reported=30 acked=7 retries=76 answers=115, heard 7 ACKs 1x6.0 6x24.0
+ht0sgi: reported=30 acked=9 retries=73 answers=121, heard 9 ACKs 9x6.0
+ht0: reported=30 acked=6 retries=74 answers=126, heard 6 ACKs 6x6.0
+18: reported=30 acked=30 retries=0 answers=132, heard 30 ACKs 30x6.0
+hl0: reported=30 acked=30 retries=0 answers=141, heard 30 ACKs 30x6.0
+ht0: reported=30 acked=11 retries=62 answers=131, heard 11 ACKs 11x6.0
+hl1: reported=30 acked=30 retries=1 answers=144, heard 30 ACKs 1x6.0 29x12.0
+ht1: reported=30 acked=16 retries=64 answers=139, heard 16 ACKs 6x6.0 10x12.0
+hl3: reported=30 acked=30 retries=0 answers=142, heard 30 ACKs 30x24.0
+ht3: reported=30 acked=7 retries=73 answers=112, heard 7 ACKs 2x6.0 5x24.0
+hl7: reported=30 acked=30 retries=1 answers=144, heard 30 ACKs 30x24.0
+ht7: reported=30 acked=28 retries=16 answers=128, heard 28 ACKs 1x6.0 27x24.0
+hl0: reported=30 acked=30 retries=2 answers=133, heard 30 ACKs 30x6.0
+ht0: reported=30 acked=9 retries=70 answers=130, heard 9 ACKs 9x6.0
